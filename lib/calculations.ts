@@ -78,7 +78,7 @@ export function calculateHecsValues(
   return reduction;
 }
 
-// Rural Grants Calculations
+// Rural Procedural Grants Calculations
 export function calculateRuralGrants(
   mmmValue: string,
   selectedSkills: string[],
@@ -107,17 +107,17 @@ export function calculateRuralGrants(
   return ruralGrants;
 }
 
-// Registrar Payments Calculations
-function calculateAcrrmAgpt(mmmValue: number): number[] {
-  const MMMList = [
-    [0, 3675.60, 6993.86, 6993.86, 9822.02, 18888.50, 18888.50],
-    [0, 3675.60, 6993.86, 6993.86, 9822.02, 18888.50, 18888.50],
-  ];
-  const returnVal = [0, 0, 0, 0, 0, 0];
+// Registrar Payments (NCP) Calculations
+// Registrar Payments (NCP) by MMM level, paid in Year 1 and Year 2.
+const REGISTRAR_PAYMENTS_NCP = [0, 3771.16, 7175.70, 7175.70, 10077.40, 19379.60, 19379.60];
 
-  for (let i = 0; i < 2; i++) {
-    returnVal[i] = MMMList[i][mmmValue - 1];
-  }
+// AGPT and RVTS registrars receive Registrar Payments (NCP) in Years 1 and 2.
+function calculateRegistrarPaymentsNcp(mmmValue: number): number[] {
+  const returnVal = [0, 0, 0, 0, 0, 0];
+  const payment = REGISTRAR_PAYMENTS_NCP[mmmValue - 1] ?? 0;
+
+  returnVal[0] = payment; // Year 1
+  returnVal[1] = payment; // Year 2
   return returnVal;
 }
 
@@ -134,25 +134,11 @@ function calculateAcrrmRgts(mmmValue: number): number[] {
   return returnVal;
 }
 
-function calculateAcrrmRvts(): number[] {
-  return [0, 0, 0, 0, 0, 0];
+function calculateAcrrmRvts(mmmValue: number): number[] {
+  return calculateRegistrarPaymentsNcp(mmmValue);
 }
 
 function calculateAcrrmIndependent(): number[] {
-  return [0, 0, 0, 0, 0, 0];
-}
-
-function calculateRacgpAgpt(mmmValue: number): number[] {
-  const MMMList = [0, 3675.60, 6993.86, 6993.86, 9822.02, 18888.50, 18888.50];
-  const returnVal = [0, 0, 0, 0, 0, 0];
-
-  for (let i = 0; i < 2; i++) {
-    returnVal[i] = MMMList[mmmValue - 1];
-  }
-  return returnVal;
-}
-
-function calculateRacgpRvts(): number[] {
   return [0, 0, 0, 0, 0, 0];
 }
 
@@ -163,9 +149,9 @@ function calculateRacgpFellowship(): number[] {
 function calculateAcrrmAmounts(mmmValue: number, trainingPathway: string): number[] {
   switch (trainingPathway) {
     case 'AGPT':
-      return calculateAcrrmAgpt(mmmValue);
+      return calculateRegistrarPaymentsNcp(mmmValue);
     case 'RVTS':
-      return calculateAcrrmRvts();
+      return calculateAcrrmRvts(mmmValue);
     case 'Independent':
       return calculateAcrrmIndependent();
     default:
@@ -176,9 +162,9 @@ function calculateAcrrmAmounts(mmmValue: number, trainingPathway: string): numbe
 function calculateRacgpAmounts(mmmValue: number, trainingPathway: string): number[] {
   switch (trainingPathway) {
     case 'AGPT':
-      return calculateRacgpAgpt(mmmValue);
+      return calculateRegistrarPaymentsNcp(mmmValue);
     case 'RVTS':
-      return calculateRacgpRvts();
+      return calculateRegistrarPaymentsNcp(mmmValue);
     case 'Fellowship Support':
       return calculateRacgpFellowship();
     default:
@@ -373,10 +359,10 @@ export function calculateSalarySupportValues(
   const salarySupport = [0, 0, 0, 0, 0, 0];
 
   if (registrarIndicator === 'Yes') {
-    // $30,000 in Year 1 for AGPT and RVTS trainees (both ACRRM and RACGP)
+    // $30,780 in Year 1 for AGPT and RVTS trainees (both ACRRM and RACGP)
     // Available regardless of state salaried status
     if (trainingPathway === 'AGPT' || trainingPathway === 'RVTS') {
-      salarySupport[0] = 30000;
+      salarySupport[0] = 30780;
     }
   }
 
@@ -405,4 +391,32 @@ export function calculatePaidStudyLeaveValues(
   }
 
   return paidStudyLeave;
+}
+
+// Money helpers. Amounts are converted to whole cents before adding so totals
+// cannot drift because of floating-point rounding.
+export function toCents(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+export function sumAmounts(amounts: number[]): number {
+  const cents = amounts.reduce((total, amount) => total + toCents(amount), 0);
+  return cents / 100;
+}
+
+// Formats a dollar amount with thousands separators. Whole-dollar amounts show
+// no cents; amounts with cents show exactly two decimal places.
+export function formatCurrencyAmount(amount: number): string {
+  const cents = toCents(amount);
+  const hasCents = cents % 100 !== 0;
+  const formatted = new Intl.NumberFormat('en-AU', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+  }).format(Math.abs(cents) / 100);
+  return `${cents < 0 ? '-' : ''}$${formatted}`;
+}
+
+// Current calendar year, used by the footer so it updates itself each year.
+export function getCurrentYear(now: Date = new Date()): number {
+  return now.getFullYear();
 }

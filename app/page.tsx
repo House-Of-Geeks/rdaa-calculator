@@ -13,7 +13,10 @@ import {
   calculateWIPAdvancedSkillsValues,
   calculateSalarySupportValues,
   calculatePaidStudyLeaveValues,
+  sumAmounts,
+  formatCurrencyAmount,
 } from '@/lib/calculations';
+import CurrentYear from '@/components/CurrentYear';
 
 // Analytics helper
 const trackEvent = async (eventType: string, data?: { sessionId?: string; mmmCategory?: string; professionalStatus?: string }) => {
@@ -82,14 +85,14 @@ export default function Calculator() {
         )
       : [0, 0, 0, 0, 0, 0];
 
-    // Rural Grants
+    // Rural Procedural Grants
     const ruralGrants = calculateRuralGrants(
       formData.mmm,
       formData.selectedSkills,
       formData.emergencyServiceType
     );
 
-    // Registrar Payments
+    // Registrar Payments (NCP)
     const registrarPayments = calculateRegistrarPayments(
       formData.mmm,
       formData.gpRegistrar,
@@ -223,23 +226,23 @@ export default function Calculator() {
 
   // Calculate totals
   const calculateYearTotal = (year: number) => {
-    return (
-      results.helpReduction[year] +
-      results.ruralGrants[year] +
-      results.registrarPayments[year] +
-      results.salarySupport[year] +
-      results.paidStudyLeave[year] +
-      results.wipMedical[year] +
-      results.wipEmergency[year] +
-      results.wipAdvanced[year]
-    );
+    return sumAmounts([
+      results.helpReduction[year],
+      results.ruralGrants[year],
+      results.registrarPayments[year],
+      results.salarySupport[year],
+      results.paidStudyLeave[year],
+      results.wipMedical[year],
+      results.wipEmergency[year],
+      results.wipAdvanced[year],
+    ]);
   };
 
   const formatCurrency = (amount: number, grayOutZero = false) => {
     if (amount === 0 && grayOutZero) {
       return <span className="text-gray-400">—</span>;
     }
-    return `$${Math.round(amount).toLocaleString()}`;
+    return formatCurrencyAmount(amount);
   };
 
   const exportToPDF = () => {
@@ -271,19 +274,19 @@ export default function Calculator() {
 
     // Prepare table data
     const tableData = [
-      ['HELP Reduction', ...results.helpReduction.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['Rural Grants', ...results.ruralGrants.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['Registrar Payments', ...results.registrarPayments.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['Salary Incentive', ...results.salarySupport.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['Study Leave Incentive', ...results.paidStudyLeave.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['WIP Doctor Stream', ...results.wipMedical.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['WIP RAS Emergency stream', ...results.wipEmergency.map(v => `$${Math.round(v).toLocaleString()}`)],
-      ['WIP RAS Advance Skill', ...results.wipAdvanced.map(v => `$${Math.round(v).toLocaleString()}`)],
+      ['HELP Reduction', ...results.helpReduction.map(v => formatCurrencyAmount(v))],
+      ['Rural Procedural Grants', ...results.ruralGrants.map(v => formatCurrencyAmount(v))],
+      ['Registrar Payments (NCP)', ...results.registrarPayments.map(v => formatCurrencyAmount(v))],
+      ['Salary Incentive', ...results.salarySupport.map(v => formatCurrencyAmount(v))],
+      ['Study Leave Incentive', ...results.paidStudyLeave.map(v => formatCurrencyAmount(v))],
+      ['WIP Doctor Stream', ...results.wipMedical.map(v => formatCurrencyAmount(v))],
+      ['WIP RAS Emergency stream', ...results.wipEmergency.map(v => formatCurrencyAmount(v))],
+      ['WIP RAS Advance Skill', ...results.wipAdvanced.map(v => formatCurrencyAmount(v))],
     ];
 
     // Add totals row
     const totalsRow = ['Total', ...[0, 1, 2, 3, 4, 5].map(year =>
-      `$${Math.round(calculateYearTotal(year)).toLocaleString()}`
+      formatCurrencyAmount(calculateYearTotal(year))
     )];
 
     // Generate table
@@ -810,7 +813,7 @@ export default function Calculator() {
                       ))}
                     </tr>
                     <tr className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">Rural Grants</td>
+                      <td className="px-4 py-3 text-sm font-medium text-gray-900">Rural Procedural Grants</td>
                       {results.ruralGrants.map((value, idx) => (
                         <td key={idx} className="px-4 py-3 text-sm text-center text-gray-700">
                           {formatCurrency(value)}
@@ -818,7 +821,7 @@ export default function Calculator() {
                       ))}
                     </tr>
                     <tr className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">Registrar Payments</td>
+                      <td className="px-4 py-3 text-sm font-medium text-gray-900">Registrar Payments (NCP)</td>
                       {results.registrarPayments.map((value, idx) => (
                         <td key={idx} className="px-4 py-3 text-sm text-center text-gray-700">
                           {formatCurrency(value)}
@@ -916,8 +919,8 @@ export default function Calculator() {
               <div className="flex overflow-x-auto gap-2 mb-6 pb-2 -mx-2 px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100" role="tablist" aria-label="Payment types">
                 {[
                   { label: 'HELP Reduction', key: 'HELP' },
-                  { label: 'Rural Grants', key: 'Rural' },
-                  { label: 'Registrar Payments', key: 'Registrar' },
+                  { label: 'Rural Procedural Grants', key: 'Rural' },
+                  { label: 'Registrar Payments (NCP)', key: 'Registrar' },
                   { label: 'WIP Doctor Stream', key: 'WIPMedical' },
                   { label: 'WIP RAS Emergency stream', key: 'WIPEmergency' },
                   { label: 'WIP RAS Advance Skill stream', key: 'WIPAdvanced' }
@@ -1029,7 +1032,7 @@ export default function Calculator() {
 
                 {activeTab === 'Rural' && (
                   <div>
-                    <h3 className="text-lg font-semibold mb-4">Rural Grants</h3>
+                    <h3 className="text-lg font-semibold mb-4">Rural Procedural Grants</h3>
                     <table className="min-w-full text-sm border border-gray-300">
                       <thead className="bg-blue-600 text-white">
                         <tr>
@@ -1105,7 +1108,7 @@ export default function Calculator() {
 
                 {activeTab === 'Registrar' && (
                   <div>
-                    <h3 className="text-lg font-semibold mb-4">Registrar Payments</h3>
+                    <h3 className="text-lg font-semibold mb-4">Registrar Payments (NCP)</h3>
 
                     <h4 className="font-semibold mb-2">ACRRM Payments</h4>
                     <table className="min-w-full mb-6 text-sm border border-gray-300">
@@ -1113,7 +1116,7 @@ export default function Calculator() {
                         <tr>
                           <th className="border border-gray-300 px-3 py-2">MMM</th>
                           <th className="border border-gray-300 px-3 py-2">AGPT (Yr 1 / Yr 2)</th>
-                          <th className="border border-gray-300 px-3 py-2">RVTS</th>
+                          <th className="border border-gray-300 px-3 py-2">RVTS (Yr 1 / Yr 2)</th>
                           <th className="border border-gray-300 px-3 py-2">Independent</th>
                         </tr>
                       </thead>
@@ -1121,49 +1124,49 @@ export default function Calculator() {
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 1</td>
                           <td className="border border-gray-300 px-3 py-2 text-center">$0 / $0</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$0 / $0</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 2</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$3,675.60 / $3,675.60</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$3,771.16 / $3,771.16</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$3,771.16 / $3,771.16</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 3</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$6,993.86 / $6,993.86</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 4</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$6,993.86 / $6,993.86</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 5</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$9,822.02 / $9,822.02</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$10,077.40 / $10,077.40</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$10,077.40 / $10,077.40</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 6</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$18,888.50 / $18,888.50</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 7</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$18,888.50 / $18,888.50</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                       </tbody>
                     </table>
                     <p className="text-sm text-gray-600 mb-6">
-                      <strong>Note:</strong> Salary Incentive ($30,000 Year 1) available for AGPT and RVTS trainees. Study Leave Incentive payments available for AGPT and RVTS trainees not in state salaried positions.
+                      <strong>Note:</strong> Salary Incentive ($30,780 Year 1) available for AGPT and RVTS trainees. Study Leave Incentive payments available for AGPT and RVTS trainees not in state salaried positions.
                     </p>
 
                     <h4 className="font-semibold mb-2">RACGP Payments</h4>
@@ -1171,52 +1174,52 @@ export default function Calculator() {
                       <thead className="bg-blue-600 text-white">
                         <tr>
                           <th className="border border-gray-300 px-3 py-2">MMM</th>
-                          <th className="border border-gray-300 px-3 py-2">AGPT</th>
-                          <th className="border border-gray-300 px-3 py-2">RVTS</th>
+                          <th className="border border-gray-300 px-3 py-2">AGPT (Yr 1 / Yr 2)</th>
+                          <th className="border border-gray-300 px-3 py-2">RVTS (Yr 1 / Yr 2)</th>
                           <th className="border border-gray-300 px-3 py-2">Fellowship Support</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white">
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 1</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$0</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$0 / $0</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$0 / $0</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 2</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$3,675.60</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$3,771.16 / $3,771.16</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$3,771.16 / $3,771.16</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 3</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$6,993.86</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 4</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$6,993.86</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$7,175.70 / $7,175.70</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 5</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$9,822.02</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$10,077.40 / $10,077.40</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$10,077.40 / $10,077.40</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr className="bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 6</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$18,888.50</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                         <tr>
                           <td className="border border-gray-300 px-3 py-2 font-medium">MMM 7</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">$18,888.50</td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-xs">All expenses covered</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
+                          <td className="border border-gray-300 px-3 py-2 text-center">$19,379.60 / $19,379.60</td>
                           <td className="border border-gray-300 px-3 py-2 text-center text-xs">Private entity</td>
                         </tr>
                       </tbody>
@@ -1483,10 +1486,10 @@ export default function Calculator() {
         <footer className="mt-12 text-center text-gray-600 text-sm">
           <div className="max-w-4xl mx-auto px-4 py-6 border-t border-gray-300">
             <p className="mb-2">
-              <strong>Rural Commonwealth Incentives Calculator</strong> | Version 2.0
+              <strong>Rural Commonwealth Incentives Calculator</strong> | Version 2.1
             </p>
             <p className="mb-2">
-              Payment amounts current as of January 2026
+              Payment amounts current as of <CurrentYear />
             </p>
             <p className="text-xs text-gray-500">
               This calculator is a guide only. Actual eligibility and payment amounts may vary based on individual circumstances and program requirements.
