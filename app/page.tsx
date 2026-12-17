@@ -17,6 +17,27 @@ import {
   formatCurrencyAmount,
 } from '@/lib/calculations';
 import CurrentYear from '@/components/CurrentYear';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+
+// Structured data for search engines and answer engines. Only facts the site
+// already states: its name, address and description. No organisation is named
+// on the site, so none is included.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Web",
+  inLanguage: "en-AU",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: 0,
+    priceCurrency: "AUD",
+  },
+};
 
 // Analytics helper
 const trackEvent = async (eventType: string, data?: { sessionId?: string; mmmCategory?: string; professionalStatus?: string }) => {
@@ -304,7 +325,7 @@ export default function Calculator() {
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
       doc.text(
-        `Generated on ${new Date().toLocaleDateString()} - This is a guide only`,
+        `Generated on ${new Date().toLocaleDateString()}. This is a guide only`,
         14,
         doc.internal.pageSize.height - 10
       );
@@ -315,6 +336,14 @@ export default function Calculator() {
   };
 
   return (
+    <>
+    {/* Structured data for the calculator home page only, not the internal /analytics page. */}
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }}
+    />
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       {/* Skip to Results Link */}
       <a
@@ -368,7 +397,7 @@ export default function Calculator() {
                     <svg className="h-5 w-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-label="Success">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    <span className="font-medium">Calculations active</span> - Check the Payment Eligibility Overview table
+                    <span className="font-medium">Calculations active.</span> Check the Payment Eligibility Overview table
                   </div>
                 </div>
               )}
@@ -405,7 +434,7 @@ export default function Calculator() {
                         <option value="MMM 6">MMM 6</option>
                         <option value="MMM 7">MMM 7</option>
                       </select>
-                      <p className="mt-1 text-xs text-gray-600">Modified Monash Model - determines remoteness</p>
+                      <p className="mt-1 text-xs text-gray-600">Modified Monash Model, which determines remoteness</p>
                     </div>
 
                     {/* Q2: Degree Length */}
@@ -733,7 +762,7 @@ export default function Calculator() {
                     <ul className="space-y-2 text-sm text-gray-600">
                       <li className="flex items-center">
                         <span className="bg-blue-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">2</span>
-                        <span><strong>HELP Debt Information</strong> - for debt reduction calculations</span>
+                        <span><strong>HELP Debt Information</strong>, for debt reduction calculations</span>
                       </li>
                       <li className="flex items-center">
                         <span className="bg-blue-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">3</span>
@@ -1495,5 +1524,6 @@ export default function Calculator() {
         </footer>
       </div>
     </div>
+    </>
   );
 }
