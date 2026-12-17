@@ -4,6 +4,7 @@ import {
   calculateRegistrarPayments,
   calculateSalarySupportValues,
   calculateRuralGrants,
+  calculateHecsValues,
   sumAmounts,
   formatCurrencyAmount,
   getCurrentYear,
@@ -100,4 +101,38 @@ test('Footer year helper returns the current year', () => {
   assert.equal(getCurrentYear(new Date(2027, 0, 1)), 2027);
   assert.equal(getCurrentYear(new Date(2028, 11, 31)), 2028);
   assert.equal(getCurrentYear(), new Date().getFullYear());
+});
+
+for (const [college, pathway] of [['ACRRM', 'Independent'], ['RACGP', 'Fellowship Support']] as Array<[string, string]>) {
+  test(`Salary Incentive is $0 for ${college} ${pathway}`, () => {
+    assert.deepEqual(calculateSalarySupportValues('Yes', college, pathway, 'No'), [0, 0, 0, 0, 0, 0]);
+  });
+}
+
+test('Salary Incentive is $0 for non-registrars', () => {
+  for (const pathway of ['AGPT', 'RVTS']) {
+    assert.deepEqual(calculateSalarySupportValues('No', 'RACGP', pathway, 'No'), [0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(calculateSalarySupportValues('', 'ACRRM', pathway, 'No'), [0, 0, 0, 0, 0, 0]);
+  }
+});
+
+test('HELP Reduction halves of an odd-cent balance do not add up 1 cent over', () => {
+  const result = calculateHecsValues('MMM 6', '10000.01', '4');
+  assert.deepEqual(result, [5000, 5000, 0, 0, 0, 0]);
+  assert.equal(sumAmounts(result), 10000);
+  const odd = calculateHecsValues('MMM 3', '50000.03', '5');
+  assert.equal(odd[2], 25000.01);
+  assert.equal(odd[4], 25000.01);
+  assert.ok(sumAmounts(odd) <= 50000.03);
+});
+
+test('HELP Reduction halves of an even-cent balance stay exact', () => {
+  assert.deepEqual(calculateHecsValues('MMM 7', '60000', '4'), [30000, 30000, 0, 0, 0, 0]);
+  assert.deepEqual(calculateHecsValues('MMM 4', '10000.02', '6'), [0, 0, 5000.01, 0, 0, 5000.01]);
+});
+
+test('Footer year helper uses Australia/Sydney time', () => {
+  // 31 Dec 2026 13:30 UTC is 1 Jan 2027 00:30 in Sydney (AEDT, UTC+11).
+  assert.equal(getCurrentYear(new Date('2026-12-31T13:30:00Z')), 2027);
+  assert.equal(getCurrentYear(new Date('2026-12-31T12:59:00Z')), 2026);
 });

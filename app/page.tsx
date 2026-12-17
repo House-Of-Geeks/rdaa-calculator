@@ -238,10 +238,7 @@ export default function Calculator() {
     ]);
   };
 
-  const formatCurrency = (amount: number, grayOutZero = false) => {
-    if (amount === 0 && grayOutZero) {
-      return <span className="text-gray-400">—</span>;
-    }
+  const formatCurrency = (amount: number) => {
     return formatCurrencyAmount(amount);
   };
 
@@ -292,7 +289,7 @@ export default function Calculator() {
     // Generate table
     autoTable(doc, {
       head: [['Category', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Year 6']],
-      body: [...tableData, totalsRow],
+      body: tableData,
       startY: yPosition + 4,
       theme: 'striped',
       headStyles: { fillColor: [37, 99, 235] },
@@ -480,7 +477,6 @@ export default function Calculator() {
                       disabled={!formData.degreeLength}
                       aria-disabled={!formData.degreeLength}
                       aria-describedby="help-debt-hint"
-                      placeholder="Enter amount (e.g., 50000)"
                       className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
                         !formData.degreeLength ? 'bg-gray-100' : formData.helpDebtBalance ? 'border-green-300 bg-green-50' : 'border-gray-300'
                       }`}
@@ -741,7 +737,7 @@ export default function Calculator() {
                       </li>
                       <li className="flex items-center">
                         <span className="bg-blue-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">3</span>
-                        <span><strong>Professional Status & Practice Areas</strong> - for registrar payments, salary incentive, rural grants, and WIP payments</span>
+                        <span><strong>Professional Status & Practice Areas</strong> - for registrar payments (NCP), salary incentive, rural procedural grants, and WIP payments</span>
                       </li>
                     </ul>
                   </div>
@@ -1489,7 +1485,7 @@ export default function Calculator() {
               <strong>Rural Commonwealth Incentives Calculator</strong> | Version 2.1
             </p>
             <p className="mb-2">
-              Payment amounts current as of <CurrentYear />
+              Payment amounts current as of January <CurrentYear />
             </p>
             <p className="text-xs text-gray-500">
               This calculator is a guide only. Actual eligibility and payment amounts may vary based on individual circumstances and program requirements.

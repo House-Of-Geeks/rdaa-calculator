@@ -42,7 +42,8 @@ export function calculateHecsValues(
 ): number[] {
   const reduction = [0, 0, 0, 0, 0, 0];
   const parsedHecsAmount = parseFloat(hecsAmount) || 0;
-  const halfAmount = parsedHecsAmount / 2;
+  // Round each half down to whole cents so the two halves never add up to more than the balance.
+  const halfAmount = Math.floor(toCents(parsedHecsAmount) / 2) / 100;
 
   if (parsedHecsAmount > 0) {
     switch (mmmValue) {
@@ -118,19 +119,6 @@ function calculateRegistrarPaymentsNcp(mmmValue: number): number[] {
 
   returnVal[0] = payment; // Year 1
   returnVal[1] = payment; // Year 2
-  return returnVal;
-}
-
-function calculateAcrrmRgts(mmmValue: number): number[] {
-  const MMMList = [0, 3600, 6850, 6850, 9620, 18500, 18500];
-  const returnVal = [0, 0, 0, 0, 0, 0];
-  const payment = MMMList[mmmValue - 1];
-
-  returnVal[0] = payment; // Year 1
-  returnVal[1] = payment; // Year 2
-  returnVal[2] = payment; // Year 3
-  returnVal[3] = payment; // Year 4
-
   return returnVal;
 }
 
@@ -418,5 +406,7 @@ export function formatCurrencyAmount(amount: number): string {
 
 // Current calendar year, used by the footer so it updates itself each year.
 export function getCurrentYear(now: Date = new Date()): number {
-  return now.getFullYear();
+  return Number(
+    new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric' }).format(now)
+  );
 }

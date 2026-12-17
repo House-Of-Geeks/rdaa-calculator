@@ -4,12 +4,12 @@ import { useSyncExternalStore } from 'react';
 import { getCurrentYear } from '@/lib/calculations';
 
 const subscribe = () => () => {};
-const getServerSnapshot = () => null;
 
-// Shows the current year from the visitor's clock, so a statically cached page
-// never shows a stale year. The server snapshot is empty, which keeps the
-// server HTML and the first client render identical (no hydration mismatch).
+// Renders the current year in Australia/Sydney time on the server, so the
+// year is in the HTML. The browser then shows the year from the visitor's
+// clock in Sydney time, so a cached page never shows a stale year.
+// suppressHydrationWarning allows the two to differ around New Year.
 export default function CurrentYear() {
-  const year = useSyncExternalStore(subscribe, getCurrentYear, getServerSnapshot);
-  return <span suppressHydrationWarning>{year ?? ''}</span>;
+  const year = useSyncExternalStore(subscribe, getCurrentYear, getCurrentYear);
+  return <span suppressHydrationWarning>{year}</span>;
 }

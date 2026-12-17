@@ -47,3 +47,6 @@ export default function RootLayout({
     </html>
   );
 }
+
+// Re-render cached pages at least once a day so the footer year stays current.
+export const revalidate = 86400;

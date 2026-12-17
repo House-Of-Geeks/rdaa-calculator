@@ -283,10 +283,10 @@ export default function AnalyticsDashboard() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {event.mmm_category || '—'}
+                        {event.mmm_category || 'Not recorded'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {event.professional_status || '—'}
+                        {event.professional_status || 'Not recorded'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {formatDate(event.created_at)}
