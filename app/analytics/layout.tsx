@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 // canonical inherited from the root layout.
 export const metadata: Metadata = {
   title: 'Analytics',
+  description: 'Internal analytics dashboard',
   robots: {
     index: false,
     follow: false,

@@ -17,6 +17,27 @@ import {
   formatCurrencyAmount,
 } from '@/lib/calculations';
 import CurrentYear from '@/components/CurrentYear';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+
+// Structured data for search engines and answer engines. Only facts the site
+// already states: its name, address and description. No organisation is named
+// on the site, so none is included.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Web",
+  inLanguage: "en-AU",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: 0,
+    priceCurrency: "AUD",
+  },
+};
 
 // Analytics helper
 const trackEvent = async (eventType: string, data?: { sessionId?: string; mmmCategory?: string; professionalStatus?: string }) => {
@@ -315,6 +336,14 @@ export default function Calculator() {
   };
 
   return (
+    <>
+    {/* Structured data for the calculator home page only, not the internal /analytics page. */}
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }}
+    />
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       {/* Skip to Results Link */}
       <a
@@ -1495,5 +1524,6 @@ export default function Calculator() {
         </footer>
       </div>
     </div>
+    </>
   );
 }

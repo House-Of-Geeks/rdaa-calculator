@@ -20,12 +20,12 @@ export const metadata: Metadata = {
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
   alternates: {
-    canonical: `${SITE_URL}/`,
+    canonical: SITE_URL,
   },
   openGraph: {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    url: `${SITE_URL}/`,
+    url: SITE_URL,
     siteName: SITE_NAME,
     locale: "en_AU",
     type: "website",
@@ -37,26 +37,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Structured data for search engines and answer engines. Only facts the site
-// already states: its name, address and description. No organisation is named
-// on the site, so none is included.
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: SITE_NAME,
-  url: SITE_URL + "/",
-  description: SITE_DESCRIPTION,
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "Web",
-  inLanguage: "en-AU",
-  isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: 0,
-    priceCurrency: "AUD",
-  },
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -64,14 +44,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-AU">
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-          }}
-        />
-      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
