@@ -9,8 +9,8 @@ A modern Next.js application for calculating eligibility for Australian rural he
 - **6-Year Payment Projections**: View projected payments across six years
 - **Multiple Payment Streams**:
   - HELP Debt Reduction
-  - Rural Grants
-  - Registrar Payments
+  - Rural Procedural Grants
+  - Registrar Payments (NCP)
   - WIP Doctor Stream
   - WIP RAS Emergency stream
   - WIP RAS Advance Skill stream
@@ -80,12 +80,12 @@ The calculator implements the following payment calculations:
 - Requires 144+ days per year in primary care
 - 50% reduction paid over specific years
 
-### Rural Grants
+### Rural Procedural Grants
 - Available for MMM 3-7 locations
 - Surgery/Anaesthesia/Obstetrics: $20,000/year
 - Emergency Medical/Mental Health: $6,000/year
 
-### Registrar Payments
+### Registrar Payments (NCP)
 - Based on college (ACRRM/RACGP) and training pathway
 - Varies by MMM location
 - Paid during training years
